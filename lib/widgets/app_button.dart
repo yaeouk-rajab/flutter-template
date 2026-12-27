@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Full-width primary button. While [loading] it shows a spinner and ignores
 /// taps; a null [onPressed] disables it.

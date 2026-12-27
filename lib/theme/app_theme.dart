@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// App-wide Material 3 themes. Both are derived from one seed color.
 abstract final class AppTheme {
