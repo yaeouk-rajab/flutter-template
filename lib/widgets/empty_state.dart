@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centered "nothing here" placeholder with an optional call to action.
 /// The button shows only when both [actionLabel] and [onAction] are set.

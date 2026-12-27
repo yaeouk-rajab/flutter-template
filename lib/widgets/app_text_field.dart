@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Outlined text field with an optional field-level [errorText].
 class AppTextField extends StatelessWidget {

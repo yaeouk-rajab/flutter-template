@@ -58,6 +58,19 @@ jobs:
           flutter build apk --debug -t integration_test/reboot_probe_main.dart
           cp build/app/outputs/flutter-apk/app-debug.apk build/reboot-probe.apk
 
+      # The release build, signed with a key that exists only for this run, so a
+      # broken release shows up before a tag is pushed.
+      - name: Build a signed release APK with a throwaway key
+        run: |
+          ANDROID_KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
+          export ANDROID_KEYSTORE_PASSWORD
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/throwaway.p12"
+          keytool -genkeypair -keystore "$ANDROID_KEYSTORE_FILE" -storetype PKCS12 -alias release \
+            -keyalg RSA -keysize 2048 -validity 1 -dname CN=ci -storepass:env ANDROID_KEYSTORE_PASSWORD
+          flutter build apk --release --target-platform android-x64
+          cp build/app/outputs/flutter-apk/app-release.apk release-apk.apk
+          "$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)" verify --print-certs release-apk.apk
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -75,5 +88,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           # Reboots the emulator, so it runs last.
           script: |
+            .github/scripts/release-smoke-test.sh release-apk.apk com.example.starter_app 1.0.0
+            adb uninstall com.example.starter_app
             .github/scripts/run-integration-tests.sh
             .github/scripts/reboot-reminder-check.sh build/reboot-probe.apk
